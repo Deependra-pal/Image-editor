@@ -11,12 +11,6 @@ const filters = {
     max: 200,
     unit: "%",
   },
-  exposure: {
-    value: 100,
-    min: 0,
-    max: 200,
-    unit: "%",
-  },
   saturaction: {
     value: 100,
     min: 0,
@@ -35,11 +29,11 @@ const filters = {
     max: 20,
     unit: "px",
   },
-  grapscale: {
+  grayscale:{
     value: 0,
     min: 0,
     max: 20,
-    units: "%",
+    unit: "%",
   },
   sepia: {
     value: 0,
@@ -54,17 +48,21 @@ const filters = {
     unit: "%",
   },
   opacity: {
-    value: 100,
+    value: "",
     min: 0,
     max: 100,
     unit: "%",
   },
 };
 
+
 const filterContainer = document.querySelector(".filters");
 const imageCanvas = document.querySelector("#Image-canvas");
-const imageInput = document.querySelector("#image-input")
-const convasCtx = imageCanvas.getContext("2d")
+const imageInput = document.querySelector("#image-input");
+const Ctx = imageCanvas.getContext("2d");
+
+let file = null;
+let image = null;
 
 function createFilterElement(name, unit = "%", value, min, max) {
   const div = document.createElement("div");
@@ -83,6 +81,11 @@ function createFilterElement(name, unit = "%", value, min, max) {
   div.appendChild(p);
   div.appendChild(input);
 
+  input.addEventListener("input", (event) => {
+    filters[name].value = input.value;
+    applyFilters();
+  });
+
   return div;
 }
 
@@ -98,20 +101,39 @@ Object.keys(filters).forEach((key) => {
   filterContainer.appendChild(filterElement);
 });
 
-imageInput.addEventListener("change",(event)=>{
-   const file = event.target.files[0]
-   const imgPlaceholder = document.querySelector(".placeholder")
-   imgPlaceholder.style.display = "none"
+imageInput.addEventListener("change", (event) => {
+  file = event.target.files[0];
+  const imgPlaceholder = document.querySelector(".placeholder");
+  imgPlaceholder.style.display = "none";
 
-   const img = new Image()
-   img.src = URL.createObjectURL(file)
+  img = new Image();
+  img.src = URL.createObjectURL(file);
 
-   img.onload = () =>{
-      imageCanvas.width = img.width
-      imageCanvas.height = img.height
+  img.onload = () => {
+    image = img;
+    imageCanvas.width = img.width;
+    imageCanvas.height = img.height;
 
-      convasCtx.drawImage(img , 0 , 0)
-   }   
-})
+    Ctx.drawImage(img, 0, 0);
+  };
+});
+
+function applyFilters() {
+
+  Ctx.clearRect( 0 , 0 , imageCanvas.width , imageCanvas.height)
+
+  Ctx.filter = `
+  brightness(${filters.brightness.value}${filters.brightness.unit})
+  contrast(${filters.contrast.value}${filters.contrast.unit})
+  saturate(${filters.saturaction.value}${filters.saturaction.unit})
+  blur(${filters.blur.value}${filters.blur.unit})
+  sepia(${filters.sepia.value}${filters.sepia.unit})
+  invert(${filters.invert.value}${filters.invert.unit})
+  hue-rotate(${filters.hueRotation.value}${filters.hueRotation.unit})
+  opacity(${filters.opacity.value}${filters.opacity.unit}) 
 
 
+  `;
+
+  Ctx.drawImage(img, 0, 0);
+}

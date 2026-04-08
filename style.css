@@ -149,6 +149,6 @@ main section .right .filter input::-webkit-slider-thumb{
  
 canvas{
     background-color: red;
-    /* max-height: 70vh;
-    width: 70vw; */
+    max-height: 70vh;
+   max-width: 70vw;  
 }
